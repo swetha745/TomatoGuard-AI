@@ -1,0 +1,734 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TomatoGuard AI | Smart Crop Protection</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f7faf6;
+    color: #244333;
+}
+
+/* NAVIGATION */
+header {
+    background: #103d29;
+    padding: 19px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: 800;
+    color: white;
+}
+
+.logo span {
+    color: #a7e66c;
+}
+
+nav {
+    display: flex;
+    gap: 25px;
+}
+
+nav a {
+    text-decoration: none;
+    color: #e9f5eb;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+nav a:hover {
+    color: #a7e66c;
+}
+
+/* HERO - LIGHT BOTANICAL BACKGROUND */
+.hero {
+    min-height: 540px;
+    padding: 90px 8%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+
+    background-color: #f5fbed;
+
+    background-image:
+        linear-gradient(
+            rgba(248, 255, 244, 0.72),
+            rgba(248, 255, 244, 0.72)
+        ),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='500' viewBox='0 0 700 500'%3E%3Cg fill='%2394c878' fill-opacity='.32' stroke='%236da95c' stroke-opacity='.35' stroke-width='2'%3E%3Cpath d='M20 180 Q80 20 180 90 Q140 190 20 180Z'/%3E%3Cpath d='M55 250 Q130 100 225 155 Q175 270 55 250Z'/%3E%3Cpath d='M5 350 Q80 210 170 270 Q120 370 5 350Z'/%3E%3Cpath d='M680 130 Q580 10 510 90 Q560 190 680 130Z'/%3E%3Cpath d='M690 260 Q570 120 490 190 Q550 300 690 260Z'/%3E%3Cpath d='M700 390 Q590 250 510 320 Q570 430 700 390Z'/%3E%3C/g%3E%3Cg stroke='%2374aa61' stroke-opacity='.3' stroke-width='3' fill='none'%3E%3Cpath d='M0 420 Q100 300 180 100 M700 440 Q600 300 530 100'/%3E%3C/g%3E%3C/svg%3E");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.hero-content {
+    max-width: 850px;
+    animation: fadeIn 1s ease;
+}
+
+.tag {
+    display: inline-block;
+    background: #e2f4d8;
+    color: #26713b;
+    padding: 10px 22px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    margin-bottom: 25px;
+}
+
+.hero h1 {
+    font-size: clamp(38px, 5vw, 62px);
+    line-height: 1.15;
+    color: #103d29;
+    margin-bottom: 22px;
+}
+
+.hero h1 span {
+    color: #16803d;
+}
+
+.hero p {
+    max-width: 650px;
+    margin: 0 auto 32px;
+    color: #496650;
+    font-size: 17px;
+    line-height: 1.8;
+}
+
+.primary-btn {
+    display: inline-block;
+    background: #16803d;
+    color: white;
+    padding: 16px 32px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.primary-btn:hover {
+    background: #105c2c;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(22,128,61,0.2);
+}
+
+/* STATISTICS */
+.stats {
+    background: white;
+    padding: 35px 8%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.03);
+}
+
+.stat {
+    text-align: center;
+    padding: 18px;
+    border-right: 1px solid #e6eee5;
+}
+
+.stat:last-child {
+    border: none;
+}
+
+.stat h2 {
+    color: #16803d;
+    font-size: 32px;
+}
+
+.stat p {
+    color: #78877b;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+/* COMMON SECTIONS */
+.section {
+    padding: 75px 8%;
+    text-align: center;
+}
+
+.section-label {
+    color: #16803d;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.section-title {
+    font-size: 34px;
+    color: #103d29;
+    margin: 12px 0;
+}
+
+.section-description {
+    color: #78877b;
+    font-size: 15px;
+    margin-bottom: 35px;
+}
+
+/* UPLOAD SECTION */
+.upload-section {
+    background: #f4f8f2;
+}
+
+.upload-box {
+    max-width: 650px;
+    margin: auto;
+    background: white;
+    padding: 40px;
+    border-radius: 20px;
+    border: 1px solid #e2eee2;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.05);
+}
+
+.upload-icon {
+    width: 75px;
+    height: 75px;
+    background: #e5f5e7;
+    color: #16803d;
+    border-radius: 20px;
+    display: grid;
+    place-items: center;
+    font-size: 35px;
+    margin: 0 auto 20px;
+}
+
+.upload-box h3 {
+    color: #174f32;
+    margin-bottom: 10px;
+    font-size: 21px;
+}
+
+.upload-box p {
+    color: #829087;
+    font-size: 14px;
+}
+
+input[type="file"] {
+    width: 100%;
+    padding: 20px;
+    border: 2px dashed #9bc8a2;
+    border-radius: 12px;
+    margin: 25px 0;
+    background: #f6fbf5;
+    cursor: pointer;
+}
+
+.preview {
+    display: none;
+    max-width: 280px;
+    max-height: 250px;
+    object-fit: contain;
+    margin: 15px auto 25px;
+    border-radius: 12px;
+    border: 3px solid #e0f0e1;
+}
+
+.predict-btn {
+    width: 100%;
+    padding: 16px;
+    background: #16803d;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.predict-btn:hover {
+    background: #105c2c;
+}
+
+.predict-btn:disabled {
+    background: #8aa994;
+    cursor: wait;
+}
+
+/* FEATURES */
+.features-section {
+    background: white;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 22px;
+    margin-top: 40px;
+}
+
+.feature-card {
+    background: #f8fbf7;
+    border: 1px solid #e5eee5;
+    border-radius: 16px;
+    padding: 30px 24px;
+    text-align: left;
+    transition: 0.3s;
+}
+
+.feature-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.07);
+    border-color: #a3d5a8;
+}
+
+.feature-icon {
+    width: 55px;
+    height: 55px;
+    display: grid;
+    place-items: center;
+    background: #e2f4e4;
+    color: #16803d;
+    border-radius: 14px;
+    font-size: 21px;
+    font-weight: bold;
+    margin-bottom: 18px;
+}
+
+.feature-card h3 {
+    color: #174f32;
+    margin-bottom: 10px;
+}
+
+.feature-card p {
+    color: #718078;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* HOW IT WORKS */
+.steps-section {
+    background: #edf6ed;
+}
+
+.step-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 25px;
+    margin-top: 40px;
+}
+
+.step {
+    background: white;
+    padding: 28px 20px;
+    border-radius: 15px;
+    transition: 0.3s;
+}
+
+.step:hover {
+    transform: translateY(-5px);
+}
+
+.step-number {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    background: #dff3df;
+    color: #16803d;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 18px;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.step h3 {
+    color: #174f32;
+    margin-bottom: 8px;
+}
+
+.step p {
+    color: #718078;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* ABOUT */
+.about-section {
+    background: white;
+}
+
+.about-box {
+    max-width: 850px;
+    margin: 25px auto 0;
+    background: #f4faf4;
+    border-left: 5px solid #16803d;
+    border-radius: 12px;
+    padding: 30px;
+    text-align: left;
+}
+
+.about-box p {
+    color: #627367;
+    line-height: 1.9;
+}
+
+/* FOOTER */
+footer {
+    background: #103d29;
+    color: white;
+    padding: 35px 8%;
+    text-align: center;
+}
+
+footer h2 {
+    margin-bottom: 10px;
+}
+
+footer p {
+    color: #c6dccb;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+/* ANIMATION */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* MOBILE RESPONSIVE */
+@media(max-width: 700px) {
+    header {
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    nav {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .hero {
+        padding: 65px 6%;
+    }
+
+    .stats {
+        padding: 25px 4%;
+        gap: 5px;
+    }
+
+    .stat {
+        padding: 12px 5px;
+    }
+
+    .stat h2 {
+        font-size: 25px;
+    }
+
+    .stat p {
+        font-size: 12px;
+    }
+
+    .section {
+        padding: 55px 6%;
+    }
+
+    .section-title {
+        font-size: 28px;
+    }
+
+    .upload-box {
+        padding: 25px 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+<header>
+    <div class="logo">Tomato<span>Guard</span> AI</div>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#detect">Detect Disease</a>
+        <a href="#features">Features</a>
+        <a href="#steps">How It Works</a>
+        <a href="#about">About</a>
+    </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="home">
+    <div class="hero-content">
+
+        <div class="tag">AI POWERED AGRICULTURE</div>
+
+        <h1>
+            Smart Detection.<br>
+            <span>Better Crop Health.</span>
+        </h1>
+
+        <p>
+            An intelligent tomato leaf disease detection
+            system powered by deep learning. Upload a
+            leaf image and discover possible diseases
+            with useful prevention guidance.
+        </p>
+
+        <a href="#detect" class="primary-btn">
+            Start Disease Detection →
+        </a>
+
+    </div>
+</section>
+
+<!-- STATISTICS -->
+<section class="stats">
+    <div class="stat">
+        <h2>10</h2>
+        <p>Tomato Classes</p>
+    </div>
+
+    <div class="stat">
+        <h2>3</h2>
+        <p>Top Predictions</p>
+    </div>
+
+    <div class="stat">
+        <h2>CNN</h2>
+        <p>Deep Learning Model</p>
+    </div>
+</section>
+
+<!-- DISEASE DETECTION -->
+<section class="section upload-section" id="detect">
+
+    <div class="section-label">AI LEAF SCANNER</div>
+
+    <h2 class="section-title">Analyze Your Tomato Leaf</h2>
+
+    <p class="section-description">
+        Upload a clear leaf image to begin disease analysis.
+    </p>
+
+    <div class="upload-box">
+
+        <div class="upload-icon">⇧</div>
+
+        <h3>Upload Tomato Leaf Image</h3>
+
+        <p>Supported formats: JPG, JPEG and PNG</p>
+
+        <form action="/predict"
+              method="POST"
+              enctype="multipart/form-data"
+              id="uploadForm">
+
+            <input
+                type="file"
+                name="file"
+                id="fileInput"
+                accept=".jpg,.jpeg,.png"
+                required
+            >
+
+            <img
+                id="preview"
+                class="preview"
+                alt="Selected tomato leaf preview"
+            >
+
+            <button type="submit"
+                    class="predict-btn"
+                    id="predictButton">
+                Analyze Image →
+            </button>
+
+        </form>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section features-section" id="features">
+
+    <div class="section-label">OUR CAPABILITIES</div>
+
+    <h2 class="section-title">Intelligent Features</h2>
+
+    <p class="section-description">
+        Simple technology for smarter crop health monitoring.
+    </p>
+
+    <div class="feature-grid">
+
+        <div class="feature-card">
+            <div class="feature-icon">AI</div>
+            <h3>AI Disease Detection</h3>
+            <p>CNN-based deep learning model analyzes tomato leaf images.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">03</div>
+            <h3>Top 3 Predictions</h3>
+            <p>View three possible disease classes with confidence scores.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">01</div>
+            <h3>Disease Information</h3>
+            <p>Understand disease symptoms and basic prevention methods.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">IMG</div>
+            <h3>Image Preview</h3>
+            <p>Preview the selected tomato leaf before starting analysis.</p>
+        </div>
+
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section steps-section" id="steps">
+
+    <div class="section-label">SIMPLE PROCESS</div>
+
+    <h2 class="section-title">How It Works</h2>
+
+    <p class="section-description">
+        Four simple steps to analyze a tomato leaf.
+    </p>
+
+    <div class="step-grid">
+
+        <div class="step">
+            <div class="step-number">01</div>
+            <h3>Upload</h3>
+            <p>Select a tomato leaf image from your device.</p>
+        </div>
+
+        <div class="step">
+            <div class="step-number">02</div>
+            <h3>Analyze</h3>
+            <p>The CNN model processes the uploaded image.</p>
+        </div>
+
+        <div class="step">
+            <div class="step-number">03</div>
+            <h3>Predict</h3>
+            <p>View the top three predicted disease classes.</p>
+        </div>
+
+        <div class="step">
+            <div class="step-number">04</div>
+            <h3>Understand</h3>
+            <p>Read symptoms and prevention guidance.</p>
+        </div>
+
+    </div>
+</section>
+
+<!-- ABOUT -->
+<section class="section about-section" id="about">
+
+    <div class="section-label">ABOUT THE PROJECT</div>
+
+    <h2 class="section-title">
+        Technology For Smarter Agriculture
+    </h2>
+
+    <div class="about-box">
+        <p>
+            TomatoGuard AI is an AI-based crop disease
+            detection application developed using Python,
+            Flask, TensorFlow and Convolutional Neural
+            Networks (CNN). The application analyzes
+            uploaded tomato leaf images and predicts
+            one of ten supported tomato leaf categories.
+            It also displays prediction scores, disease
+            symptoms and basic prevention information
+            to support crop health awareness.
+        </p>
+    </div>
+
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <h2>TomatoGuard AI</h2>
+    <p>AI-Based Tomato Leaf Disease Detection System</p>
+    <p>Academic Project | 2026</p>
+    <p>Built with Python, Flask and Deep Learning</p>
+</footer>
+
+<!-- JAVASCRIPT -->
+<script>
+const fileInput = document.getElementById("fileInput");
+const preview = document.getElementById("preview");
+const uploadForm = document.getElementById("uploadForm");
+const predictButton = document.getElementById("predictButton");
+
+fileInput.addEventListener("change", function() {
+
+    const file = this.files[0];
+
+    if (file) {
+        const allowedTypes = ["image/jpeg", "image/png"];
+
+        if (!allowedTypes.includes(file.type)) {
+            alert("Please select a JPG or PNG image.");
+            this.value = "";
+            preview.style.display = "none";
+            return;
+        }
+
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+    } else {
+        preview.style.display = "none";
+    }
+});
+
+uploadForm.addEventListener("submit", function(event) {
+
+    if (!fileInput.files.length) {
+        event.preventDefault();
+        alert("Please select a tomato leaf image.");
+        return;
+    }
+
+    predictButton.disabled = true;
+    predictButton.textContent = "Analyzing Image...";
+});
+</script>
+
+</body>
+</html>

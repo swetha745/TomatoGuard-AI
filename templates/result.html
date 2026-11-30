@@ -1,0 +1,279 @@
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tomato Disease Detection Result</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f7f0;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .container {
+            background: white;
+            max-width: 650px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h1 { color: #26733b; }
+        h2 { color: #333; }
+
+        .confidence {
+            color: #26733b;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .prediction-box {
+            text-align: left;
+            background: #f5faf5;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .prediction-item {
+            margin: 15px 0;
+        }
+
+        .progress {
+            background: #ddd;
+            height: 12px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+
+        .progress-bar {
+            background: #26733b;
+            height: 100%;
+        }
+
+        .info {
+            text-align: left;
+            margin-top: 25px;
+            line-height: 1.7;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 22px;
+            background: #26733b;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Tomato Disease Detection Result</h1>
+
+    <img src="{{ image_path }}"
+         alt="Uploaded Tomato Leaf"
+         style="width:100%; max-width:400px;
+                height:auto; border-radius:12px;
+                margin:20px auto;">
+
+    <h2>Predicted Disease:</h2>
+
+    <h3>
+        {{ disease | replace('_', ' ') | replace('Tomato ', '') }}
+    </h3>
+
+    <h2>Confidence:</h2>
+
+    <p class="confidence">{{ confidence }}%</p>
+
+    <hr>
+
+    <h2>Top 3 Predictions</h2>
+
+    <div class="prediction-box">
+
+        {% for item in top_predictions %}
+
+        <div class="prediction-item">
+
+            <strong>
+                {{ loop.index }}.
+                {{ item.disease | replace('_', ' ') | replace('Tomato ', '') }}
+            </strong>
+
+            <span style="float:right;">
+                {{ item.confidence }}%
+            </span>
+
+            <div class="progress">
+                <div class="progress-bar"
+                     style="width: {{ item.confidence }}%;">
+                </div>
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <hr>
+
+    <div class="info">
+
+        {% if disease == "Tomato_healthy" %}
+
+            <h2>Leaf Status: Healthy</h2>
+            <p>No disease was detected by the model.</p>
+
+            <h3>Prevention Tips</h3>
+            <ul>
+                <li>Maintain proper watering.</li>
+                <li>Provide sufficient sunlight.</li>
+                <li>Inspect leaves regularly.</li>
+                <li>Keep the growing area clean.</li>
+            </ul>
+
+        {% elif disease == "Tomato_Bacterial_spot" %}
+
+            <h2>Bacterial Spot</h2>
+            <p>Symptoms: Small dark, water-soaked spots on leaves.</p>
+
+            <h3>Prevention Tips</h3>
+            <ul>
+                <li>Use disease-free seeds.</li>
+                <li>Avoid overhead watering.</li>
+                <li>Remove infected leaves.</li>
+                <li>Maintain proper plant spacing.</li>
+            </ul>
+
+        {% elif disease == "Tomato_Early_blight" %}
+
+            <h2>Early Blight</h2>
+            <p>Symptoms: Brown spots with concentric rings and yellowing leaves.</p>
+
+            <h3>Prevention Tips</h3>
+            <ul>
+                <li>Remove infected leaves.</li>
+                <li>Avoid wetting foliage.</li>
+                <li>Rotate crops.</li>
+                <li>Maintain good air circulation.</li>
+            </ul>
+
+        {% elif disease == "Tomato_Late_blight" %}
+
+            <h2>Late Blight</h2>
+            <p>Symptoms: Dark patches on leaves, sometimes with white fungal growth.</p>
+
+            <h3>Prevention Tips</h3>
+            <ul>
+                <li>Remove infected plant parts.</li>
+                <li>Avoid excess moisture.</li>
+                <li>Maintain proper spacing.</li>
+                <li>Monitor plants regularly.</li>
+            </ul>
+
+        {% elif disease == "Tomato_Leaf_Mold" %}
+
+            <h2>Leaf Mold</h2>
+            <p>Symptoms: Yellow patches on upper leaf surfaces and mold underneath.</p>
+
+            <h3>Prevention Tips</h3>
+            <ul>
+                <li>Improve ventilation.</li>
+                <li>Avoid excess humidity.</li>
+                <li>Water near the soil.</li>
+                <li>Remove infected leaves.</li>
+            </ul>
+
+        {% elif disease == "Tomato_Septoria_leaf_spot" %}
+
+            <h2>Septoria Leaf Spot</h2>
+            <p>Symptoms: Small circular spots with dark borders and pale centers.</p>
+
+            <h3>Prevention Tips</h3>
+            <ul>
+                <li>Remove infected leaves.</li>
+                <li>Avoid overhead irrigation.</li>
+                <li>Clear plant debris.</li>
+                <li>Rotate crops.</li>
+            </ul>
+
+        {% elif disease == "Tomato_Spider_mites_Two_spotted_spider_mite" %}
+
+            <h2>Spider Mites</h2>
+            <p>Symptoms: Tiny yellow or white speckles and fine webbing on leaves.</p>
+
+            <h3>Prevention Tips</h3>
+            <ul>
+                <li>Inspect leaf undersides.</li>
+                <li>Control dust.</li>
+                <li>Remove heavily affected leaves.</li>
+                <li>Monitor plants regularly.</li>
+            </ul>
+
+        {% elif disease == "Tomato__Target_Spot" %}
+
+            <h2>Target Spot</h2>
+            <p>Symptoms: Brown circular lesions with concentric rings.</p>
+
+            <h3>Prevention Tips</h3>
+            <ul>
+                <li>Improve air circulation.</li>
+                <li>Avoid overhead watering.</li>
+                <li>Remove infected leaves.</li>
+                <li>Keep the field clean.</li>
+            </ul>
+
+        {% elif disease == "Tomato__Tomato_YellowLeaf__Curl_Virus" %}
+
+            <h2>Tomato Yellow Leaf Curl Virus</h2>
+            <p>Symptoms: Yellowing, upward curling leaves and stunted growth.</p>
+
+            <h3>Prevention Tips</h3>
+            <ul>
+                <li>Control whiteflies.</li>
+                <li>Remove infected plants.</li>
+                <li>Use resistant varieties.</li>
+                <li>Remove nearby weeds.</li>
+            </ul>
+
+        {% elif disease == "Tomato__Tomato_mosaic_virus" %}
+
+            <h2>Tomato Mosaic Virus</h2>
+            <p>Symptoms: Mottled light and dark green leaf patterns.</p>
+
+            <h3>Prevention Tips</h3>
+            <ul>
+                <li>Use disease-free seeds.</li>
+                <li>Disinfect gardening tools.</li>
+                <li>Remove infected plants.</li>
+                <li>Wash hands after handling plants.</li>
+            </ul>
+
+        {% endif %}
+
+    </div>
+
+    <p>
+        <small>
+            AI-based prediction. Confirm suspected diseases before treatment.
+        </small>
+    </p>
+
+    <a href="/">Check Another Image</a>
+
+</div>
+
+</body>
+</html>
