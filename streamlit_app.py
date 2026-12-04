@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image
 import json
 
-# ---------------- PAGE CONFIGURATION ----------------
+# ---------------- PAGE CONFIG ----------------
 
 st.set_page_config(
     page_title="TomatoGuard-AI",
@@ -13,222 +13,355 @@ st.set_page_config(
     layout="centered"
 )
 
+MODEL_PATH = "tomato_disease_model_v2.keras"
+CLASS_PATH = "class_names_v2.json"
+
 # ---------------- CUSTOM DESIGN ----------------
 
 st.markdown("""
 <style>
+
 .stApp {
-    background: linear-gradient(180deg, #f4faf4 0%, #ffffff 100%);
+    background: linear-gradient(
+        180deg,
+        #eaf5e9 0%,
+        #f7fbf7 45%,
+        #ffffff 100%
+    );
 }
 
 .block-container {
+    max-width: 900px;
     padding-top: 2rem;
     padding-bottom: 3rem;
-    max-width: 850px;
 }
 
-.main-title {
-    color: #28643b;
-    font-size: 42px;
-    font-weight: 800;
-    text-align: center;
-    margin-bottom: 5px;
-}
+/* Hero banner */
 
-.subtitle {
-    color: #52765c;
-    text-align: center;
-    font-size: 17px;
-    margin-bottom: 10px;
-}
-
-.description {
-    color: #637968;
-    text-align: center;
-    font-size: 14px;
+.hero {
+    background: linear-gradient(120deg, #e2f1e2, #f5faf3);
+    border: 1px solid #d5e8d5;
+    border-radius: 22px;
+    padding: 35px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
     margin-bottom: 30px;
 }
 
-.section-title {
+.hero-title {
+    color: #245b36;
+    font-size: 38px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.hero-subtitle {
+    color: #466b50;
+    font-size: 17px;
+    margin-top: 12px;
+    line-height: 1.5;
+}
+
+.hero-description {
+    color: #68816c;
+    font-size: 14px;
+    margin-top: 10px;
+}
+
+.hero-art {
+    width: 155px;
+    min-width: 115px;
+    height: auto;
+}
+
+/* Section headings */
+
+.section-heading {
     color: #28643b;
-    font-size: 22px;
+    font-size: 23px;
+    font-weight: 750;
+    margin-bottom: 8px;
+}
+
+.section-description {
+    color: #667c69;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+/* Upload card */
+
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background: rgba(255,255,255,0.94);
+    border: 1px solid #d8e8d9;
+    border-radius: 18px;
+    padding: 15px;
+    box-shadow: 0 5px 20px rgba(44, 94, 53, 0.06);
+}
+
+/* File uploader */
+
+[data-testid="stFileUploader"] section {
+    background: #f4faf4;
+    border: 1px dashed #9bbf9f;
+    border-radius: 13px;
+}
+
+/* Buttons */
+
+.stButton > button {
+    background: #39834b;
+    color: white;
+    border: none;
+    border-radius: 11px;
+    min-height: 45px;
     font-weight: 700;
+    width: 100%;
 }
 
-.upload-box {
-    background-color: #f0f8f0;
-    border: 1px solid #c9dfcc;
-    border-radius: 15px;
-    padding: 20px;
-    margin-top: 15px;
+.stButton > button:hover {
+    background: #28643b;
+    color: white;
+    border: none;
 }
 
-.result-box {
-    background-color: #eff8ef;
-    border: 1px solid #c9dfcc;
-    border-radius: 15px;
-    padding: 20px;
-    margin-top: 20px;
+/* Prediction result */
+
+.prediction-card {
+    background: linear-gradient(120deg, #edf7ed, #ffffff);
+    border: 1px solid #cce2ce;
+    border-radius: 17px;
+    padding: 22px;
+    margin-top: 12px;
+}
+
+.prediction-label {
+    color: #63806a;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.prediction-name {
+    color: #245b36;
+    font-size: 25px;
+    font-weight: 800;
+    margin-top: 8px;
 }
 
 .footer {
     text-align: center;
-    color: #78917d;
+    color: #829785;
     font-size: 12px;
     margin-top: 35px;
+    line-height: 1.8;
 }
 
-.stButton > button {
-    background-color: #388e4c;
-    color: white;
-    border-radius: 10px;
-    border: none;
-    width: 100%;
-    font-weight: 600;
-    padding: 10px;
-}
-
-.stButton > button:hover {
-    background-color: #28643b;
-    color: white;
-}
 </style>
 """, unsafe_allow_html=True)
 
-# ---------------- MODEL AND CLASS NAMES ----------------
 
-MODEL_PATH = "tomato_disease_model_v2.keras"
-CLASS_PATH = "class_names_v2.json"
+# ---------------- LOAD MODEL ----------------
 
 @st.cache_resource
 def load_model():
     return tf.keras.models.load_model(MODEL_PATH)
+
 
 @st.cache_data
 def load_classes():
     with open(CLASS_PATH, "r") as f:
         return json.load(f)
 
-# ---------------- HEADER ----------------
 
-st.markdown(
-    '<div class="main-title">🌿 TomatoGuard-AI</div>',
-    unsafe_allow_html=True
-)
+# ---------------- HERO BANNER ----------------
 
-st.markdown(
-    '<div class="subtitle">AI-Based Crop Disease Detection and Prediction System</div>',
-    unsafe_allow_html=True
-)
+st.markdown("""
+<div class="hero">
 
-st.markdown(
-    '<div class="description">Helping identify possible tomato leaf diseases through Deep Learning.</div>',
-    unsafe_allow_html=True
-)
+    <div>
+        <div class="hero-title">🌿 TomatoGuard-AI</div>
 
-st.divider()
+        <div class="hero-subtitle">
+            AI-Based Crop Disease Detection
+            and Prediction System
+        </div>
 
-# ---------------- IMAGE UPLOAD ----------------
+        <div class="hero-description">
+            Helping identify possible tomato leaf
+            diseases through Deep Learning.
+        </div>
+    </div>
 
-st.markdown(
-    '<div class="section-title">🌱 Upload Your Leaf Image</div>',
-    unsafe_allow_html=True
-)
+    <svg class="hero-art" viewBox="0 0 180 180"
+         xmlns="http://www.w3.org/2000/svg">
 
-st.write(
-    "Choose a clear tomato leaf image to analyze and predict its possible disease."
-)
+        <path d="M88 158 C85 115 91 72 119 25"
+              fill="none" stroke="#477d4d"
+              stroke-width="5" stroke-linecap="round"/>
 
-uploaded_file = st.file_uploader(
-    "Select a tomato leaf image",
-    type=["jpg", "jpeg", "png"]
-)
+        <path d="M105 95 C55 92 37 55 42 25
+                 C83 29 110 52 105 95Z"
+              fill="#76ae75"/>
 
-if uploaded_file is not None:
+        <path d="M105 95 C55 92 37 55 42 25"
+              fill="none" stroke="#477d4d"
+              stroke-width="2"/>
 
-    image = Image.open(uploaded_file).convert("RGB")
+        <path d="M112 70 C112 30 145 8 166 13
+                 C167 50 145 75 112 70Z"
+              fill="#a0c99a"/>
 
-    st.image(
-        image,
-        caption="Uploaded Tomato Leaf",
-        use_container_width=True
+        <path d="M112 70 C112 30 145 8 166 13"
+              fill="none" stroke="#477d4d"
+              stroke-width="2"/>
+
+        <path d="M91 130 C54 143 31 124 24 100
+                 C56 89 84 102 91 130Z"
+              fill="#8dbb83"/>
+
+        <path d="M91 130 C54 143 31 124 24 100"
+              fill="none" stroke="#477d4d"
+              stroke-width="2"/>
+
+        <circle cx="119" cy="25" r="5" fill="#477d4d"/>
+    </svg>
+
+</div>
+""", unsafe_allow_html=True)
+
+
+# ---------------- UPLOAD SECTION ----------------
+
+with st.container(border=True):
+
+    st.markdown(
+        '<div class="section-heading">🌱 Upload Your Leaf Image</div>',
+        unsafe_allow_html=True
     )
 
-    if st.button("🌿 Predict Disease"):
+    st.markdown(
+        '<div class="section-description">'
+        'Choose a clear tomato leaf image to identify its possible disease.'
+        '</div>',
+        unsafe_allow_html=True
+    )
 
-        with st.spinner("Analyzing the leaf image..."):
+    uploaded_file = st.file_uploader(
+        "Choose an image",
+        type=["jpg", "jpeg", "png"]
+    )
 
-            model = load_model()
-            class_names = load_classes()
+    if uploaded_file is not None:
 
-            resized = image.resize((128, 128))
-            img_array = np.array(resized, dtype=np.float32)
-            img_array = np.expand_dims(img_array, axis=0)
+        image = Image.open(uploaded_file).convert("RGB")
 
-            predictions = model.predict(
-                img_array,
-                verbose=0
-            )[0]
-
-            top_index = int(np.argmax(predictions))
-
-            disease = class_names[top_index]
-            confidence = float(predictions[top_index]) * 100
-
-        # ---------------- PREDICTION RESULT ----------------
-
-        st.success("Prediction completed successfully!")
-
-        st.markdown(
-            '<div class="section-title">🔍 Prediction Result</div>',
-            unsafe_allow_html=True
+        st.image(
+            image,
+            caption="Your Uploaded Tomato Leaf",
+            use_container_width=True
         )
 
-        st.markdown(
-            f"""
-            <div class="result-box">
-                <h3 style="color:#28643b;">Predicted Disease</h3>
-                <h2 style="color:#263829;">{disease.replace("_", " ")}</h2>
-            </div>
-            """,
-            unsafe_allow_html=True
+        predict_button = st.button(
+            "🌿 Predict Disease",
+            use_container_width=True
         )
 
-        st.metric(
-            label="Prediction Confidence",
-            value=f"{confidence:.2f}%"
-        )
+        if predict_button:
 
-        # ---------------- TOP 3 PREDICTIONS ----------------
+            with st.spinner("Analyzing your leaf image..."):
 
-        st.markdown(
-            '<div class="section-title">📊 Top 3 Predictions</div>',
-            unsafe_allow_html=True
-        )
+                model = load_model()
+                class_names = load_classes()
 
-        top_three = np.argsort(predictions)[-3:][::-1]
+                resized = image.resize((128, 128))
 
-        for index in top_three:
-            percentage = float(predictions[index]) * 100
+                img_array = np.array(
+                    resized,
+                    dtype=np.float32
+                )
 
-            st.write(
-                f"**{class_names[index].replace('_', ' ')}** — {percentage:.2f}%"
+                img_array = np.expand_dims(
+                    img_array,
+                    axis=0
+                )
+
+                predictions = model.predict(
+                    img_array,
+                    verbose=0
+                )[0]
+
+                top_index = int(np.argmax(predictions))
+
+                disease = class_names[top_index]
+                confidence = float(predictions[top_index]) * 100
+
+            # ---------------- RESULT ----------------
+
+            st.success("Prediction completed!")
+
+            st.markdown(
+                '<div class="section-heading">🔍 Prediction Result</div>',
+                unsafe_allow_html=True
             )
 
-            st.progress(min(max(percentage / 100, 0.0), 1.0))
+            st.markdown(
+                f"""
+                <div class="prediction-card">
+                    <div class="prediction-label">
+                        PREDICTED DISEASE
+                    </div>
+                    <div class="prediction-name">
+                        {disease.replace("_", " ")}
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
 
-        st.info(
-            "This is an AI-based prediction, not a definitive agricultural diagnosis."
-        )
+            st.metric(
+                "Prediction Confidence",
+                f"{confidence:.2f}%"
+            )
+
+            # ---------------- TOP THREE ----------------
+
+            st.markdown(
+                '<div class="section-heading">📊 Top 3 Predictions</div>',
+                unsafe_allow_html=True
+            )
+
+            top_three = np.argsort(predictions)[-3:][::-1]
+
+            for index in top_three:
+
+                percentage = float(predictions[index]) * 100
+
+                st.write(
+                    f"**{class_names[index].replace('_', ' ')}**"
+                    f" — {percentage:.2f}%"
+                )
+
+                st.progress(
+                    min(max(percentage / 100, 0.0), 1.0)
+                )
+
+            st.info(
+                "This is an AI-based prediction, not a definitive "
+                "agricultural diagnosis."
+            )
+
+        else:
+            st.caption("Click Predict Disease to analyze your image.")
+
 
 # ---------------- FOOTER ----------------
 
-st.markdown(
-    """
-    <div class="footer">
-        🌿 TomatoGuard-AI | AI-Based Crop Disease Detection<br>
-        Powered by Deep Learning and CNN
-    </div>
-    """,
-    unsafe_allow_html=True
-)
+st.markdown("""
+<div class="footer">
+    🌿 TomatoGuard-AI<br>
+    AI-Based Crop Disease Detection and Prediction System<br>
+    Powered by Deep Learning and CNN
+</div>
+""", unsafe_allow_html=True)
