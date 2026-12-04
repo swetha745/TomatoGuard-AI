@@ -1,11 +1,13 @@
-
 import streamlit as st
 import tensorflow as tf
 import numpy as np
 from PIL import Image
 import json
+import html
 
-# ---------------- PAGE CONFIG ----------------
+# ==================================================
+# PAGE CONFIGURATION
+# ==================================================
 
 st.set_page_config(
     page_title="TomatoGuard-AI",
@@ -16,7 +18,10 @@ st.set_page_config(
 MODEL_PATH = "tomato_disease_model_v2.keras"
 CLASS_PATH = "class_names_v2.json"
 
-# ---------------- CUSTOM DESIGN ----------------
+
+# ==================================================
+# CUSTOM CSS DESIGN
+# ==================================================
 
 st.markdown("""
 <style>
@@ -36,13 +41,13 @@ st.markdown("""
     padding-bottom: 3rem;
 }
 
-/* Hero banner */
+/* Botanical hero banner */
 
 .hero {
     background: linear-gradient(120deg, #e2f1e2, #f5faf3);
     border: 1px solid #d5e8d5;
     border-radius: 22px;
-    padding: 35px 30px;
+    padding: 30px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -52,7 +57,7 @@ st.markdown("""
 
 .hero-title {
     color: #245b36;
-    font-size: 38px;
+    font-size: 36px;
     font-weight: 800;
     margin: 0;
 }
@@ -71,8 +76,8 @@ st.markdown("""
 }
 
 .hero-art {
-    width: 155px;
-    min-width: 115px;
+    width: 145px;
+    min-width: 100px;
     height: auto;
 }
 
@@ -94,7 +99,7 @@ st.markdown("""
 /* Upload card */
 
 [data-testid="stVerticalBlockBorderWrapper"] {
-    background: rgba(255,255,255,0.94);
+    background: rgba(255,255,255,0.96);
     border: 1px solid #d8e8d9;
     border-radius: 18px;
     padding: 15px;
@@ -109,10 +114,10 @@ st.markdown("""
     border-radius: 13px;
 }
 
-/* Buttons */
+/* Predict button */
 
 .stButton > button {
-    background: #39834b;
+    background-color: #39834b;
     color: white;
     border: none;
     border-radius: 11px;
@@ -122,7 +127,7 @@ st.markdown("""
 }
 
 .stButton > button:hover {
-    background: #28643b;
+    background-color: #28643b;
     color: white;
     border: none;
 }
@@ -150,6 +155,8 @@ st.markdown("""
     margin-top: 8px;
 }
 
+/* Footer */
+
 .footer {
     text-align: center;
     color: #829785;
@@ -162,7 +169,9 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
-# ---------------- LOAD MODEL ----------------
+# ==================================================
+# LOAD CNN MODEL AND CLASS NAMES
+# ==================================================
 
 @st.cache_resource
 def load_model():
@@ -175,7 +184,9 @@ def load_classes():
         return json.load(f)
 
 
-# ---------------- HERO BANNER ----------------
+# ==================================================
+# BOTANICAL HERO BANNER
+# ==================================================
 
 st.markdown("""
 <div class="hero">
@@ -194,19 +205,23 @@ st.markdown("""
         </div>
     </div>
 
-    <svg class="hero-art" viewBox="0 0 180 180"
+    <svg class="hero-art"
+         viewBox="0 0 180 180"
          xmlns="http://www.w3.org/2000/svg">
 
         <path d="M88 158 C85 115 91 72 119 25"
-              fill="none" stroke="#477d4d"
-              stroke-width="5" stroke-linecap="round"/>
+              fill="none"
+              stroke="#477d4d"
+              stroke-width="5"
+              stroke-linecap="round"/>
 
         <path d="M105 95 C55 92 37 55 42 25
                  C83 29 110 52 105 95Z"
               fill="#76ae75"/>
 
         <path d="M105 95 C55 92 37 55 42 25"
-              fill="none" stroke="#477d4d"
+              fill="none"
+              stroke="#477d4d"
               stroke-width="2"/>
 
         <path d="M112 70 C112 30 145 8 166 13
@@ -214,7 +229,8 @@ st.markdown("""
               fill="#a0c99a"/>
 
         <path d="M112 70 C112 30 145 8 166 13"
-              fill="none" stroke="#477d4d"
+              fill="none"
+              stroke="#477d4d"
               stroke-width="2"/>
 
         <path d="M91 130 C54 143 31 124 24 100
@@ -222,34 +238,42 @@ st.markdown("""
               fill="#8dbb83"/>
 
         <path d="M91 130 C54 143 31 124 24 100"
-              fill="none" stroke="#477d4d"
+              fill="none"
+              stroke="#477d4d"
               stroke-width="2"/>
 
-        <circle cx="119" cy="25" r="5" fill="#477d4d"/>
+        <circle cx="119" cy="25" r="5"
+                fill="#477d4d"/>
+
     </svg>
 
 </div>
 """, unsafe_allow_html=True)
 
 
-# ---------------- UPLOAD SECTION ----------------
+# ==================================================
+# IMAGE UPLOAD SECTION
+# ==================================================
 
 with st.container(border=True):
 
     st.markdown(
-        '<div class="section-heading">🌱 Upload Your Leaf Image</div>',
+        '<div class="section-heading">'
+        '🌱 Upload Your Leaf Image'
+        '</div>',
         unsafe_allow_html=True
     )
 
     st.markdown(
         '<div class="section-description">'
-        'Choose a clear tomato leaf image to identify its possible disease.'
+        'Choose a clear tomato leaf image to identify '
+        'its possible disease.'
         '</div>',
         unsafe_allow_html=True
     )
 
     uploaded_file = st.file_uploader(
-        "Choose an image",
+        "Choose a tomato leaf image",
         type=["jpg", "jpeg", "png"]
     )
 
@@ -295,52 +319,77 @@ with st.container(border=True):
                 top_index = int(np.argmax(predictions))
 
                 disease = class_names[top_index]
-                confidence = float(predictions[top_index]) * 100
 
-            # ---------------- RESULT ----------------
+                confidence = (
+                    float(predictions[top_index]) * 100
+                )
 
-            st.success("Prediction completed!")
+            # ======================================
+            # PREDICTION RESULT
+            # ======================================
+
+            st.success("Prediction completed successfully!")
+
+            safe_disease = html.escape(
+                str(disease).replace("_", " ")
+            )
 
             st.markdown(
-                '<div class="section-heading">🔍 Prediction Result</div>',
+                '<div class="section-heading">'
+                '🔍 Prediction Result'
+                '</div>',
                 unsafe_allow_html=True
             )
 
             st.markdown(
                 f"""
                 <div class="prediction-card">
+
                     <div class="prediction-label">
                         PREDICTED DISEASE
                     </div>
+
                     <div class="prediction-name">
-                        {disease.replace("_", " ")}
+                        {safe_disease}
                     </div>
+
                 </div>
                 """,
                 unsafe_allow_html=True
             )
 
             st.metric(
-                "Prediction Confidence",
-                f"{confidence:.2f}%"
+                label="Prediction Confidence",
+                value=f"{confidence:.2f}%"
             )
 
-            # ---------------- TOP THREE ----------------
+            # ======================================
+            # TOP THREE PREDICTIONS
+            # ======================================
 
             st.markdown(
-                '<div class="section-heading">📊 Top 3 Predictions</div>',
+                '<div class="section-heading">'
+                '📊 Top 3 Predictions'
+                '</div>',
                 unsafe_allow_html=True
             )
 
-            top_three = np.argsort(predictions)[-3:][::-1]
+            top_three = np.argsort(
+                predictions
+            )[-3:][::-1]
 
             for index in top_three:
 
-                percentage = float(predictions[index]) * 100
+                percentage = (
+                    float(predictions[index]) * 100
+                )
+
+                safe_name = html.escape(
+                    str(class_names[index]).replace("_", " ")
+                )
 
                 st.write(
-                    f"**{class_names[index].replace('_', ' ')}**"
-                    f" — {percentage:.2f}%"
+                    f"**{safe_name}** — {percentage:.2f}%"
                 )
 
                 st.progress(
@@ -348,20 +397,29 @@ with st.container(border=True):
                 )
 
             st.info(
-                "This is an AI-based prediction, not a definitive "
-                "agricultural diagnosis."
+                "This is an AI-based prediction, not a "
+                "definitive agricultural diagnosis."
             )
 
-        else:
-            st.caption("Click Predict Disease to analyze your image.")
+    else:
+
+        st.caption(
+            "Upload a tomato leaf image to get started."
+        )
 
 
-# ---------------- FOOTER ----------------
+# ==================================================
+# FOOTER
+# ==================================================
 
 st.markdown("""
 <div class="footer">
+
     🌿 TomatoGuard-AI<br>
+
     AI-Based Crop Disease Detection and Prediction System<br>
+
     Powered by Deep Learning and CNN
+
 </div>
 """, unsafe_allow_html=True)
