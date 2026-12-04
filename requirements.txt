@@ -3,3 +3,4 @@ tensorflow==2.22.0
 numpy
 Pillow==13.0.0
 gunicorn
+streamlit
